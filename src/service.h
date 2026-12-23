@@ -14,7 +14,7 @@ public:
     bool claim(); // false when the app is already running
 
 public Q_SLOTS:
-    Q_SCRIPTABLE QString Today() const; // [{id, text, done, created, date, time, overdue}] in JSON
+    Q_SCRIPTABLE QString Today() const; // [{id, text, done, created, date, time, overdue, place, priority (4 is the highest), repeats, noted, labels, subs, subsDone}] in JSON
     Q_SCRIPTABLE QString Add(const QString &text); // for today, unless the text says another day
     Q_SCRIPTABLE void SetDone(const QString &id, bool done);
     Q_SCRIPTABLE void Remove(const QString &id);

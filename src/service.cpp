@@ -29,8 +29,10 @@ QString Service::Today() const
     QJsonArray out;
     for (int i = 0; i < view.rowCount(); ++i) {
         const Task task = view.data(view.index(i), Qt::UserRole).value<Task>();
+        const auto is = [&](int role) { return view.data(view.index(i), Qt::UserRole + role); };
         out << QJsonObject{{u"id"_s, task.id}, {u"text"_s, task.text}, {u"done"_s, task.done}, {u"created"_s, task.added}, {u"date"_s, task.date}, {u"time"_s, task.time},
-                           {u"overdue"_s, view.data(view.index(i), Qt::UserRole + 1) == u"overdue"_s}};
+                           {u"overdue"_s, is(1) == u"overdue"_s}, {u"place"_s, is(2).toString()}, {u"priority"_s, task.priority}, {u"repeats"_s, !task.repeat.isEmpty()},
+                           {u"noted"_s, !task.notes.isEmpty()}, {u"labels"_s, QJsonArray::fromStringList(task.labels)}, {u"subs"_s, is(3).toInt()}, {u"subsDone"_s, is(4).toInt()}};
     }
     return QString::fromUtf8(QJsonDocument(out).toJson(QJsonDocument::Compact));
 }

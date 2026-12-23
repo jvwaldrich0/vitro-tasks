@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Vitro Tasks
+GenericName=To-do list
+GenericName[es]=Lista de tareas
+GenericName[pt]=Lista de tarefas
+Comment=Your tasks, by day and by list, with Todoist if you want
+Comment[es]=Tus tareas, por día y por lista, con Todoist si quieres
+Comment[pt]=Suas tarefas, por dia e por lista, com o Todoist se você quiser
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-tasks
+Icon=@APP_ID@
+Terminal=false
+StartupNotify=true
+StartupWMClass=vitro-tasks
+Categories=Qt;KDE;Office;ProjectManagement;
+Keywords=todo;task;reminder;todoist;vitro;tarefa;lembrete;tarea;recordatorio;

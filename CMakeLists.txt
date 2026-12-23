@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+cmake_minimum_required(VERSION 3.24)
+project(vitro-tasks VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(APP_ID io.github.jvwaldrich0.VitroTasks)
+
+find_package(Qt6 6.9 REQUIRED COMPONENTS DBus Network Quick Svg LinguistTools)
+find_package(Qt6 OPTIONAL_COMPONENTS Test)
+find_package(Qt6Keychain REQUIRED)
+find_package(KF6WindowSystem REQUIRED)
+include(GNUInstallDirs)
+qt_standard_project_setup(REQUIRES 6.9 I18N_TRANSLATED_LANGUAGES pt es)
+
+file(GLOB QML_FILES RELATIVE ${CMAKE_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
+set_source_files_properties(qml/Theme.qml qml/Say.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set(CORE src/when.h src/when.cpp src/tasks.h src/tasks.cpp src/view.h src/view.cpp src/reminders.h src/reminders.cpp)
+qt_add_executable(vitro-tasks src/main.cpp)
+qt_add_qml_module(vitro-tasks URI VitroTasks
+    SOURCES ${CORE} src/todoist.h src/todoist.cpp src/service.h src/service.cpp src/frame.h src/frame.cpp src/mark.h src/mark.cpp
+    QML_FILES ${QML_FILES})
+target_include_directories(vitro-tasks PRIVATE src)
+target_compile_definitions(vitro-tasks PRIVATE QT_NO_CAST_FROM_ASCII QT_NO_KEYWORDS APP_ID="${APP_ID}" APP_VERSION="${PROJECT_VERSION}")
+target_compile_options(vitro-tasks PRIVATE -Wall -Wextra)
+target_link_libraries(vitro-tasks PRIVATE Qt6::DBus Qt6::Network Qt6::Quick Qt6::Svg KF6::WindowSystem qt6keychain)
+qt_add_resources(vitro-tasks "icon" PREFIX "/" BASE data FILES data/icon.svg)
+qt_add_translations(vitro-tasks TS_FILES i18n/vitro-tasks_pt.ts i18n/vitro-tasks_es.ts RESOURCE_PREFIX /i18n)
+
+if(TARGET Qt6::Test)
+    enable_testing()
+    qt_add_executable(tst_core EXCLUDE_FROM_ALL tests/tst_core.cpp ${CORE})
+    target_include_directories(tst_core PRIVATE src)
+    target_compile_definitions(tst_core PRIVATE APP_ID="${APP_ID}")
+    target_compile_options(tst_core PRIVATE -Wall -Wextra)
+    target_link_libraries(tst_core PRIVATE Qt6::DBus Qt6::Qml Qt6::Test)
+    add_test(NAME core COMMAND tst_core)
+endif()
+
+configure_file(data/vitro-tasks.desktop.in ${APP_ID}.desktop @ONLY)
+configure_file(data/vitro-tasks.service.in ${APP_ID}.service @ONLY)
+install(TARGETS vitro-tasks)
+install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_BINARY_DIR}/${APP_ID}.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+install(FILES data/icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME ${APP_ID}.svg)

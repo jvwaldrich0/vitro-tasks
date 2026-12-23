@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "mcp.h"
 #include "reminders.h"
 #include "tasks.h"
 #include "view.h"
 #include "when.h"
 
+#include <QDir>
+#include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -395,6 +398,106 @@ private Q_SLOTS:
         b.time = u"09:01"_s;
         QCOMPARE(Reminders::between({a, b, c}, now.addSecs(-15), now).size(), 1);
         QCOMPARE(Reminders::between({a, b, c}, now, now.addSecs(15)).size(), 0);
+    }
+    void exportsAndImports()
+    {
+        Tasks from(file());
+        const QString work = from.addProject(u"Work"_s, u"blue"_s);
+        const QString a = from.add({{u"text"_s, u"a"_s}, {u"project"_s, work}, {u"date"_s, u"2026-12-24"_s}, {u"time"_s, u"09:00"_s}, {u"labels"_s, QStringList{u"x"_s}}});
+        const QString b = from.add({{u"text"_s, u"b"_s}, {u"parent"_s, a}});
+        const QString c = from.add({{u"text"_s, u"c"_s}});
+        from.remove(c); // deleted ones don't go
+        const QJsonObject out = from.exported();
+        QCOMPARE(out["tasks"_L1].toArray().size(), 2);
+
+        // into a list with the same name, next to what is there, and only once
+        Tasks to({});
+        const QString mine = to.addProject(u"work"_s, u"red"_s);
+        to.add({{u"text"_s, u"mine"_s}});
+        QCOMPARE(to.import(out, false), (QJsonObject{{u"tasks"_s, 2}, {u"lists"_s, 0}}));
+        QCOMPARE(to.import(out, false), (QJsonObject{{u"tasks"_s, 0}, {u"lists"_s, 0}}));
+        QCOMPARE(to.all().size(), 3);
+        Task wanted = at(from, a);
+        wanted.project = mine;
+        QCOMPARE(at(to, a), wanted);
+        QCOMPARE(at(to, b).parent, a);
+        QCOMPARE(at(to, b).project, mine);
+        // deleted here on purpose, a file brings it back
+        to.remove(b);
+        to.clearDone({});
+        QVERIFY(!to.import({{u"app"_s, u"other"_s}, {u"tasks"_s, QJsonArray()}}, true)["problem"_L1].toString().isEmpty());
+        QCOMPARE(to.projects().size(), 2);
+    }
+    void importsWhatIsWrong()
+    {
+        const auto task = [](const QJsonObject &more) { QJsonObject out{{u"text"_s, u"t"_s}}; for (auto it = more.begin(); it != more.end(); ++it) out[it.key()] = it.value(); return out; };
+        Tasks store({});
+        store.import({{u"app"_s, u"vitro-tasks"_s}, {u"version"_s, 1}, {u"tasks"_s, QJsonArray{
+            task({{u"id"_s, u"1"_s}, {u"parent"_s, u"2"_s}}), task({{u"id"_s, u"2"_s}, {u"parent"_s, u"1"_s}}), // a circle
+            task({{u"id"_s, u"3"_s}, {u"parent"_s, u"nobody"_s}, {u"project"_s, u"nowhere"_s}, {u"date"_s, u"soon"_s}, {u"time"_s, u"99:99"_s}, {u"priority"_s, 40}}),
+            task({{u"id"_s, u"4"_s}, {u"text"_s, u" "_s}}), 7}}}, false);
+        QCOMPARE(store.all().size(), 3);
+        QVERIFY(at(store, u"1"_s).parent.isEmpty() != at(store, u"2"_s).parent.isEmpty());
+        const Task three = at(store, u"3"_s);
+        QCOMPARE(three.parent + three.date + three.time, QString());
+        QCOMPARE(three.project, u"inbox"_s);
+        QCOMPARE(three.priority, 4);
+    }
+    void importsIntoTodoist()
+    {
+        Fake fake;
+        Tasks store(file());
+        store.link(u"me"_s);
+        store.apply(fake.answer({}, true), {});
+        const QString a = store.add({{u"text"_s, u"a"_s}});
+        fake.talk(store);
+        const QJsonObject out = store.exported();
+        QVERIFY(store.import(out, true).contains("problem"_L1));
+        // from another computer with the same account: the same task under another id
+        QJsonObject other = out;
+        QJsonArray tasks = out["tasks"_L1].toArray();
+        QJsonObject same = tasks[0].toObject(), fresh = same;
+        same[u"id"_s] = u"elsewhere"_s;
+        fresh[u"id"_s] = u"new"_s;
+        fresh[u"rid"_s] = u"T99"_s;
+        fresh[u"text"_s] = u"b"_s;
+        fresh[u"parent"_s] = u"elsewhere"_s;
+        other[u"tasks"_s] = QJsonArray{same, fresh};
+        QCOMPARE(store.import(other, false)["tasks"_L1].toInt(), 1);
+        QCOMPARE(at(store, u"new"_s).parent, a);
+        fake.talk(store);
+        QCOMPARE(fake.items.size(), 2);
+        // what another account calls them means nothing
+        store.unlink();
+        Tasks back({});
+        back.import(out, true);
+        QVERIFY(!at(back, a).rid.isEmpty());
+        back.link(u"somebody"_s);
+        QVERIFY(at(back, a).rid.isEmpty());
+        QCOMPARE(back.waiting(), 1);
+    }
+    void answersTheAssistant()
+    {
+        Tasks store({});
+        const QString today = QDate::currentDate().toString(Qt::ISODate), late = QDate::currentDate().addDays(-1).toString(Qt::ISODate);
+        const QString a = store.add({{u"text"_s, u"a"_s}, {u"date"_s, today}, {u"time"_s, u"10:00"_s}}), b = store.add({{u"text"_s, u"b"_s}, {u"date"_s, late}, {u"notes"_s, u"Blue one"_s}});
+        store.add({{u"text"_s, u"below"_s}, {u"parent"_s, a}});
+        store.add({{u"text"_s, u"some day"_s}});
+        const auto ask = [&](const QString &tool, const QJsonObject &args) {
+            const QJsonObject out = Mcp::answer({{u"id"_s, 1}, {u"method"_s, u"tools/call"_s}, {u"params"_s, QJsonObject{{u"name"_s, tool}, {u"arguments"_s, args}}}}, store, [] { return true; });
+            return QJsonDocument::fromJson(out["result"_L1]["content"_L1][0]["text"_L1].toString().toUtf8()).object();
+        };
+        const QJsonObject now = ask(u"list_tasks"_s, {{u"when"_s, u"today"_s}});
+        QCOMPARE(now["total"_L1].toInt(), 2);
+        QCOMPARE(now["tasks"_L1][0]["id"_L1].toString(), b);
+        QVERIFY(now["tasks"_L1][0]["overdue"_L1].toBool());
+        QCOMPARE(now["tasks"_L1][1]["subtasks"_L1].toString(), u"0 of 1 done"_s);
+        QCOMPARE(ask(u"list_tasks"_s, {})["total"_L1].toInt(), 3);
+        QCOMPARE(ask(u"list_tasks"_s, {{u"search"_s, u"blue"_s}})["total"_L1].toInt(), 1);
+        QCOMPARE(ask(u"get_task"_s, {{u"id"_s, a}})["subtasks"_L1].toArray().size(), 1);
+        QVERIFY(ask(u"get_task"_s, {{u"id"_s, u"none"_s}}).isEmpty());
+        QVERIFY(Mcp::answer({{u"method"_s, u"notifications/initialized"_s}}, store, [] { return true; }).isEmpty());
+        QVERIFY(Mcp::answer({{u"id"_s, 1}, {u"method"_s, u"tools/call"_s}, {u"params"_s, QJsonObject{{u"name"_s, u"remove"_s}}}}, store, [] { return true; }).contains("error"_L1));
     }
 };
 

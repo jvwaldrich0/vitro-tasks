@@ -27,7 +27,28 @@ Made to sit next to [Vitro](https://github.com/jvwaldrich0/vitro), [Vitro Calcul
 - **Reminders** at the hour of the task, with *Complete* and *In 1 hour* in the notification.
 - **Any width**: in a narrow window, the lists and the open one take turns.
 
-Without an account, everything stays in `~/.local/share/vitro-tasks/tasks.json`.
+## Your data
+
+The tasks aren't kept by the window but by a small service of your user, `vitro-tasksd`. It starts with the session, reminds you, talks to Todoist and answers to a change only after it is on the disk. The window, [Dynamic Island](https://github.com/jvwaldrich0/dynamic-island) and assistants all ask it.
+
+Everything stays in `~/.local/share/vitro-tasks/`: `tasks.json`, and in `backups/` one copy for each of the last 14 days with tasks. If the file ever breaks, the service puts it aside and goes on from the last copy.
+
+*Preferences → Your data* exports the tasks to a file and imports them, on this computer or on another one. An import adds what is missing, or replaces everything after making a copy. The token of Todoist never goes in the file.
+
+```sh
+systemctl --user status vitro-tasks    # is it running
+journalctl --user -u vitro-tasks       # what it said
+```
+
+## Claude and other assistants
+
+`vitro-tasksd --mcp` is a local [MCP](https://modelcontextprotocol.io) server. It reads your tasks and lists, and can't change them. For Claude Code:
+
+```sh
+claude mcp add --scope user vitro-tasks -- ~/.local/bin/vitro-tasksd --mcp
+```
+
+It opens no port and needs no key, but what the assistant reads goes to whoever runs it.
 
 ## Todoist
 
@@ -61,7 +82,7 @@ It installs for your user only, in `~/.local`. `./install.sh --remove` takes it 
 | `Ctrl+R` | Synchronize now |
 | `Ctrl+,` | Preferences |
 | `Alt+Left` | Back to the lists, in a narrow window |
-| `Ctrl+W`, `Ctrl+Q` | Close the window, quit |
+| `Ctrl+W`, `Ctrl+Q` | Close the window; the service goes on |
 
 ## Status
 

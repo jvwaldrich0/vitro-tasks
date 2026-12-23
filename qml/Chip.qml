@@ -15,6 +15,9 @@ Rectangle {
     implicitHeight: 28
     radius: 14
     color: area.containsMouse ? Theme.hover : set ? Qt.alpha(tint, 0.14) : Theme.action
+    Behavior on color { ColorAnimation { duration: Theme.quick } }
+    scale: area.pressed ? 0.96 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
     border.width: activeFocus ? 2 : 0
     border.color: Theme.accent
     activeFocusOnTab: true

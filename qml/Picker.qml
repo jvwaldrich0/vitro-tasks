@@ -17,7 +17,10 @@ Item {
     }
     readonly property bool menu: at.x >= 0
     anchors.fill: parent
-    visible: open
+    visible: open || shown > 0
+    enabled: open
+    property real shown: open ? 1 : 0
+    Behavior on shown { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
     z: 50
 
     function plain(text) {
@@ -70,6 +73,9 @@ Item {
         x: picker.menu ? Math.max(8, Math.min(picker.at.x, picker.width - width - 8)) : (picker.width - width) / 2
         y: picker.menu ? Math.max(8, Math.min(picker.at.y, picker.height - height - 8)) : (picker.height - height) / 2
         radius: 16
+        opacity: picker.shown
+        scale: 0.94 + 0.06 * picker.shown
+        transformOrigin: picker.menu ? Item.TopLeft : Item.Center
         color: Theme.popup
         border.color: Theme.line
         MouseArea { anchors.fill: parent }
@@ -134,6 +140,7 @@ Item {
                 radius: 10
                 opacity: modelData.off ? 0.38 : 1
                 color: !modelData.off && (ListView.isCurrentItem || area.containsMouse) ? Theme.hover : "transparent"
+                Behavior on color { ColorAnimation { duration: Theme.quick / 2 } }
                 Accessible.role: Accessible.ListItem
                 Accessible.name: modelData.name
                 Accessible.onPressAction: picker.pick(modelData)

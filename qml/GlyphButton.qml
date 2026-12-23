@@ -27,11 +27,15 @@ Item {
         border.width: button.activeFocus ? 2 : 0
         border.color: Theme.accent
         color: button.active ? Qt.alpha(Theme.accent, 0.22) : area.containsMouse ? Theme.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
     }
     Glyph {
         anchors.centerIn: parent
         name: button.glyph
         size: button.size
+        scale: area.pressed ? 0.82 : 1
+        Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
         color: button.active ? Theme.accent : area.containsMouse && button.tint === Theme.dim ? Theme.text : button.tint
         RotationAnimation on rotation {
             running: button.spinning

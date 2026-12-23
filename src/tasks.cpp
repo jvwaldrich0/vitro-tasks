@@ -10,6 +10,7 @@
 #include <QMetaProperty>
 #include <QSaveFile>
 #include <QSet>
+#include <QRegularExpression>
 #include <QUuid>
 #include <algorithm>
 
@@ -52,7 +53,7 @@ Tasks::Tasks(const QString &file, QObject *parent)
     , m_file(file)
 {
     m_saving.setSingleShot(true);
-    m_saving.setInterval(250);
+    m_saving.setInterval(0); // what changes together is written once
     connect(&m_saving, &QTimer::timeout, this, &Tasks::save);
     load();
     if (!findProject(QString::fromLatin1(Inbox)))
@@ -61,8 +62,15 @@ Tasks::Tasks(const QString &file, QObject *parent)
 
 Tasks::~Tasks()
 {
-    if (m_saving.isActive())
+    flush();
+}
+
+void Tasks::flush()
+{
+    if (m_saving.isActive()) {
+        m_saving.stop();
         save();
+    }
 }
 
 void Tasks::load()
@@ -72,36 +80,188 @@ void Tasks::load()
         return;
     QJsonParseError error{};
     const QJsonObject all = file.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(file.readAll(), &error).object() : QJsonObject();
-    if (all.isEmpty()) { // never write over what can't be read
-        const QString aside = m_file + u".broken-"_s + QString::number(QDateTime::currentSecsSinceEpoch());
-        qWarning("%s can't be read, it is now %s", qPrintable(m_file), qPrintable(aside));
-        QFile::rename(m_file, aside);
-        return;
+    if (!all.isEmpty())
+        return setState(all);
+    // never write over what can't be read, and go on from the last copy
+    const QString aside = m_file + u".broken-"_s + QString::number(QDateTime::currentSecsSinceEpoch());
+    qWarning("%s can't be read, it is now %s", qPrintable(m_file), qPrintable(aside));
+    QFile::rename(m_file, aside);
+    const auto copies = QDir(backups()).entryList({u"[0-9]*.json"_s}, QDir::Files, QDir::Name | QDir::Reversed);
+    for (const QString &name : copies) {
+        QFile copy(backups() + u'/' + name);
+        if (copy.open(QIODevice::ReadOnly) && !import(QJsonDocument::fromJson(copy.readAll()).object(), true).contains("problem"_L1))
+            return;
     }
+}
+
+QJsonObject Tasks::state() const
+{
+    QJsonArray tasks, projects;
+    for (const Task &task : m_tasks)
+        tasks << toJson(task);
+    for (const Project &project : m_projects)
+        projects << toJson(project);
+    return {{u"tasks"_s, tasks}, {u"projects"_s, projects}, {u"queue"_s, m_queue}, {u"user"_s, m_user}, {u"sync"_s, m_sync}, {u"known"_s, m_known}};
+}
+
+void Tasks::setState(const QJsonObject &all)
+{
+    m_tasks.clear();
+    m_projects.clear();
     const auto tasks = all.value("tasks"_L1).toArray(), projects = all.value("projects"_L1).toArray();
     for (const auto &value : tasks)
-        write(m_tasks.emplaceBack(), value.toObject().toVariantMap());
+        ::write(m_tasks.emplaceBack(), value.toObject().toVariantMap());
     for (const auto &value : projects)
-        write(m_projects.emplaceBack(), value.toObject().toVariantMap());
+        ::write(m_projects.emplaceBack(), value.toObject().toVariantMap());
     m_queue = all.value("queue"_L1).toArray();
     m_user = all.value("user"_L1).toString();
+    m_known = all.value("known"_L1).toString(m_user);
     m_sync = all.value("sync"_L1).toString(u"*"_s);
-    if (!linked()) // with Todoist it is the queue that ends it
+    if (!linked() && !m_file.isEmpty()) // with Todoist it is the queue that ends it
         m_tasks.removeIf([](const Task &task) { return task.gone; });
+}
+
+bool Tasks::write(const QString &path, const QJsonObject &what)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile file(path); // the old one stays until the new one is whole on the disk
+    if (file.open(QIODevice::WriteOnly) && file.setPermissions(QFile::ReadOwner | QFile::WriteOwner) && file.write(QJsonDocument(what).toJson(QJsonDocument::Compact)) >= 0 && file.commit())
+        return true;
+    Q_EMIT failed(tr("The tasks couldn't be saved: %1").arg(file.errorString()));
+    return false;
 }
 
 void Tasks::save()
 {
+    if (!m_file.isEmpty())
+        write(m_file, state());
+}
+
+// ---- Files
+
+QString Tasks::backups() const
+{
+    return QFileInfo(m_file).absolutePath() + u"/backups"_s;
+}
+
+void Tasks::backup()
+{
+    const QString path = backups() + u'/' + today() + u".json"_s;
+    if (m_tasks.isEmpty() || QFile::exists(path) || !write(path, exported()))
+        return;
+    const auto names = QDir(backups()).entryList({u"[0-9]*.json"_s}, QDir::Files, QDir::Name | QDir::Reversed);
+    for (const QString &old : names.mid(Copies))
+        QFile::remove(backups() + u'/' + old);
+}
+
+QJsonObject Tasks::exported() const
+{
     QJsonArray tasks, projects;
-    for (const Task &task : std::as_const(m_tasks))
-        tasks << toJson(task);
-    for (const Project &project : std::as_const(m_projects))
+    for (const Task &task : m_tasks)
+        if (!task.gone)
+            tasks << toJson(task);
+    for (const Project &project : m_projects)
         projects << toJson(project);
-    const QJsonObject all{{u"tasks"_s, tasks}, {u"projects"_s, projects}, {u"queue"_s, m_queue}, {u"user"_s, m_user}, {u"sync"_s, m_sync}};
-    QDir().mkpath(QFileInfo(m_file).absolutePath());
-    QSaveFile file(m_file);
-    if (!file.open(QIODevice::WriteOnly) || !file.setPermissions(QFile::ReadOwner | QFile::WriteOwner) || file.write(QJsonDocument(all).toJson(QJsonDocument::Compact)) < 0 || !file.commit())
-        Q_EMIT failed(tr("The tasks couldn't be saved: %1").arg(file.errorString()));
+    return {{u"app"_s, u"vitro-tasks"_s}, {u"version"_s, 1}, {u"exported"_s, QDateTime::currentDateTime().toString(Qt::ISODate)}, {u"account"_s, m_known}, {u"projects"_s, projects}, {u"tasks"_s, tasks}};
+}
+
+QJsonObject Tasks::import(const QJsonObject &file, bool replace)
+{
+    if (file.value("app"_L1) != "vitro-tasks"_L1 || !file.value("tasks"_L1).isArray())
+        return {{u"problem"_s, tr("This isn't a file of Vitro Tasks.")}};
+    if (file.value("version"_L1).toInt() > 1)
+        return {{u"problem"_s, tr("This file is of a newer version of Vitro Tasks.")}};
+    if (replace && linked())
+        return {{u"problem"_s, tr("Disconnect Todoist to replace everything.")}};
+    const QString account = file.value("account"_L1).toString();
+    if (replace) {
+        if (!m_tasks.isEmpty() && !write(backups() + u"/before-import-"_s + QDateTime::currentDateTime().toString(u"yyyyMMdd-HHmmss"_s) + u".json"_s, exported()))
+            return {{u"problem"_s, tr("What is here couldn't be copied first, so nothing was changed.")}};
+        m_tasks.clear();
+        m_projects.removeIf([](const Project &project) { return project.id != QLatin1String(Inbox); });
+        m_known = account;
+    }
+    const bool same = !account.isEmpty() && account == m_known; // the rids are of the same Todoist
+    int lists = 0, added = 0;
+
+    QHash<QString, QString> list{{QString::fromLatin1(Inbox), QString::fromLatin1(Inbox)}}; // of the file -> here
+    const auto projects = file.value("projects"_L1).toArray(), tasks = file.value("tasks"_L1).toArray();
+    for (const auto &value : projects) {
+        Project one;
+        ::write(one, value.toObject().toVariantMap());
+        one.name = one.name.simplified().left(120);
+        const QString id = one.id;
+        if (id.isEmpty() || one.name.isEmpty() || list.contains(id))
+            continue;
+        const auto here = std::find_if(m_projects.cbegin(), m_projects.cend(), [&](const Project &other) {
+            return other.id == id || (same && !one.rid.isEmpty() && other.rid == one.rid) || (other.id != QLatin1String(Inbox) && other.name.compare(one.name, Qt::CaseInsensitive) == 0);
+        });
+        if (here != m_projects.cend()) {
+            list.insert(id, here->id);
+            continue;
+        }
+        if (linked() || !same)
+            one.rid.clear(); // Todoist doesn't have it, or not any more
+        list.insert(id, id);
+        m_projects << one;
+        ++lists;
+        queue(u"project_add"_s, id, {{u"name"_s, one.name}, {u"color"_s, one.color}});
+    }
+
+    QHash<QString, QString> known; // of the file -> here
+    QHash<QString, QString> rids;
+    for (const Task &task : std::as_const(m_tasks)) {
+        known.insert(task.id, task.id);
+        if (same && !task.rid.isEmpty())
+            rids.insert(task.rid, task.id);
+    }
+    const qsizetype first = m_tasks.size();
+    static const QRegularExpression hour(u"^([01]\\d|2[0-3]):[0-5]\\d$"_s);
+    for (const auto &value : tasks) {
+        Task task;
+        ::write(task, value.toObject().toVariantMap());
+        task.text = task.text.simplified().left(500);
+        if (task.id.isEmpty() || task.text.isEmpty() || task.gone || known.contains(task.id))
+            continue;
+        if (rids.contains(task.rid)) {
+            known.insert(task.id, rids.value(task.rid));
+            continue;
+        }
+        known.insert(task.id, task.id);
+        task.notes.truncate(16000);
+        task.priority = qBound(1, task.priority, 4);
+        task.project = list.value(task.project, QString::fromLatin1(Inbox));
+        if (!QDate::fromString(task.date, Qt::ISODate).isValid()) {
+            task.date.clear();
+            task.repeat.clear();
+        }
+        if (task.date.isEmpty() || !hour.match(task.time).hasMatch())
+            task.time.clear();
+        if (linked() || !same)
+            task.rid.clear();
+        m_tasks << task;
+        ++added;
+    }
+    for (qsizetype i = first; i < m_tasks.size(); ++i) { // a parent that didn't come, or a circle of them, leaves it alone
+        Task &task = m_tasks[i];
+        task.parent = known.value(task.parent);
+        QSet<QString> above{task.id};
+        for (const Task *up = find(task.parent); up; up = find(up->parent)) {
+            if (above.contains(up->id)) {
+                task.parent.clear();
+                break;
+            }
+            above << up->id;
+        }
+        const Task *parent = find(task.parent);
+        if (!parent || parent->gone)
+            task.parent.clear();
+        else
+            task.project = parent->project;
+    }
+    offer();
+    touch();
+    return {{u"tasks"_s, added}, {u"lists"_s, lists}};
 }
 
 void Tasks::touch()
@@ -243,7 +403,7 @@ QVariantMap Tasks::rule(const QString &repeat) const
 QString Tasks::add(const QVariantMap &fields)
 {
     Task task;
-    write(task, fields);
+    ::write(task, fields);
     task.id = newId();
     task.rid.clear();
     task.text = task.text.simplified().left(500);
@@ -283,7 +443,7 @@ void Tasks::edit(const QString &id, const QVariantMap &fields)
     if (!task)
         return;
     const Task before = *task;
-    write(*task, fields);
+    ::write(*task, fields);
     task->id = before.id;
     task->rid = before.rid;
     task->text = task->text.simplified().left(500);
@@ -404,7 +564,9 @@ void Tasks::restore(const QString &id)
 
 void Tasks::revert(const QVariant &before)
 {
-    const Task old = before.value<Task>();
+    Task old = before.value<Task>();
+    if (const QJsonObject json = before.toJsonObject(); !json.isEmpty())
+        ::write(old, json.toVariantMap());
     if (Task *now = find(old.id)) {
         if (now->done && !old.done && !old.repeat.isEmpty()) { // Todoist moved it on, take it back there
             now->done = false;
@@ -528,14 +690,31 @@ QJsonValue Tasks::due(const Task &task) const
 
 void Tasks::link(const QString &user)
 {
-    m_user = user;
+    if (user != m_known) { // what it calls the tasks means nothing to another account
+        for (Task &task : m_tasks)
+            task.rid.clear();
+        for (Project &project : m_projects)
+            project.rid.clear();
+    }
+    m_user = m_known = user;
     m_sync = u"*"_s;
     m_queue = {};
     m_tasks.removeIf([](const Task &task) { return task.gone; });
     for (const Project &project : std::as_const(m_projects))
         if (project.rid.isEmpty() && project.id != QLatin1String(Inbox))
             queue(u"project_add"_s, project.id, {{u"name"_s, project.name}, {u"color"_s, project.color}});
+    offer();
+    touch();
+}
+
+void Tasks::offer()
+{
+    if (!linked())
+        return;
     QSet<QString> told;
+    for (const auto &command : std::as_const(m_queue))
+        if (command.toObject().value("type"_L1) == "item_add"_L1)
+            told << command.toObject().value("args"_L1).toObject().value("id"_L1).toString();
     for (bool more = true; more;) { // the parents before their subtasks
         more = false;
         for (const Task &task : std::as_const(m_tasks)) {
@@ -549,7 +728,6 @@ void Tasks::link(const QString &user)
             queueAdd(task);
         }
     }
-    touch();
 }
 
 void Tasks::unlink()

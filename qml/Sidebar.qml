@@ -22,6 +22,7 @@ Item {
         height: 32
         radius: 10
         color: over.containsDrag ? Qt.alpha(Theme.accent, 0.34) : on ? Qt.alpha(Theme.accent, Theme.dark ? 0.24 : 0.16) : area.containsMouse ? Theme.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
         border.width: activeFocus ? 2 : 0
         border.color: Theme.accent
         activeFocusOnTab: true
@@ -30,7 +31,7 @@ Item {
         Accessible.onPressAction: side.app.go(kind, key)
         Keys.onReturnPressed: side.app.go(kind, key)
         Keys.onSpacePressed: side.app.go(kind, key)
-        Glyph { visible: entry.glyph !== ""; x: 10; anchors.verticalCenter: parent.verticalCenter; size: 17; name: entry.glyph; color: entry.on ? Theme.accent : entry.tint }
+        Glyph { visible: entry.glyph !== ""; x: 10; anchors.verticalCenter: parent.verticalCenter; size: 17; name: entry.glyph; color: entry.on ? Theme.accent : entry.tint; Behavior on color { ColorAnimation { duration: Theme.quick } } }
         Rectangle { visible: entry.glyph === ""; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: 4.5; antialiasing: true; color: entry.dot }
         Text {
             anchors { left: parent.left; leftMargin: 36; right: number.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
@@ -105,11 +106,12 @@ Item {
     Rectangle {
         id: cloud
         readonly property var todoist: side.app.todoist
-        readonly property bool wrong: todoist.linked && (todoist.state === Todoist.Refused || todoist.state === Todoist.Locked)
+        readonly property bool wrong: todoist.linked && (todoist.state === "refused" || todoist.state === "locked")
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
         height: 32
         radius: 10
         color: touch.containsMouse ? Theme.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
         activeFocusOnTab: true
         border.width: activeFocus ? 2 : 0
         border.color: Theme.accent
@@ -121,14 +123,14 @@ Item {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
             size: 17
-            name: !cloud.todoist.linked ? "link" : cloud.wrong ? "warning" : cloud.todoist.state === Todoist.Offline ? "cloud-off" : "cloud-done"
+            name: !cloud.todoist.linked ? "link" : cloud.wrong ? "warning" : cloud.todoist.state === "offline" ? "cloud-off" : "cloud-done"
             color: cloud.wrong ? Theme.warning : Theme.dim
         }
         Text {
             id: state
             anchors { left: parent.left; leftMargin: 36; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
             elide: Text.ElideRight
-            text: !cloud.todoist.linked ? qsTr("Connect Todoist") : cloud.wrong ? qsTr("Todoist needs you") : cloud.todoist.state === Todoist.Offline ? (cloud.todoist.waiting ? qsTr("Offline, %1 to send").arg(cloud.todoist.waiting) : qsTr("Offline")) : qsTr("Todoist up to date")
+            text: !cloud.todoist.linked ? qsTr("Connect Todoist") : cloud.wrong ? qsTr("Todoist needs you") : cloud.todoist.state === "offline" ? (cloud.todoist.waiting ? qsTr("Offline, %1 to send").arg(cloud.todoist.waiting) : qsTr("Offline")) : qsTr("Todoist up to date")
             color: Theme.dim
             font.pixelSize: 12
         }

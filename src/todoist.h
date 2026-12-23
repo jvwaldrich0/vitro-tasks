@@ -10,28 +10,21 @@
 class Todoist : public QObject
 {
     Q_OBJECT
-    QML_ELEMENT
-    QML_UNCREATABLE("one for the whole app")
-    Q_PROPERTY(State state READ state NOTIFY changed)
-    Q_PROPERTY(bool linked READ linked NOTIFY changed)
-    Q_PROPERTY(bool busy READ busy NOTIFY changed)
-    Q_PROPERTY(int waiting READ waiting NOTIFY changed) // changes that Todoist doesn't have yet
-    Q_PROPERTY(QDateTime last MEMBER m_last NOTIFY changed)
 
 public:
     enum State { Off, Ready, Offline, Refused, Locked }; // Refused: the token no longer works; Locked: the wallet didn't give it
-    Q_ENUM(State)
     // server and token are only given by the tests, which have no wallet
     explicit Todoist(Tasks *store, const QUrl &server = {}, const QString &token = {}, QObject *parent = nullptr);
     State state() const { return m_state; }
     bool linked() const { return m_store->linked(); }
     bool busy() const { return m_busy; }
-    int waiting() const { return m_store->waiting(); }
+    int waiting() const { return m_store->waiting(); } // changes that Todoist doesn't have yet
+    QDateTime last() const { return m_last; }
 
-    Q_INVOKABLE void start(); // with the token of the wallet
-    Q_INVOKABLE void link(const QString &token);
-    Q_INVOKABLE void unlink();
-    Q_INVOKABLE void sync();
+    void start(); // with the token of the wallet
+    void link(const QString &token);
+    void unlink();
+    void sync();
 
 Q_SIGNALS:
     void changed();

@@ -22,6 +22,11 @@ QtObject {
     readonly property color row: dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(1, 1, 1, 0.42)
     readonly property color hover: dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.06)
 
+    property real pace: 1 // of the animations, 0 is none
+    readonly property int quick: 120 * pace
+    readonly property int calm: 200 * pace
+    readonly property int slow: 260 * pace
+
     function glass(blur) {
         if (!blur)
             return palette.window;

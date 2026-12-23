@@ -16,10 +16,13 @@ Rectangle {
     readonly property alias input: input
     signal added(string id)
     implicitHeight: 44 + (chips.visible ? chips.height + 10 : 0)
+    Behavior on implicitHeight { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
     radius: slim ? 13 : 16
     color: slim ? (input.activeFocus ? Theme.field : hover.hovered ? Theme.hover : "transparent") : Theme.field
     border.width: input.activeFocus ? 1.5 : slim ? 0 : 1
     border.color: input.activeFocus ? Theme.accent : Theme.line
+    Behavior on color { ColorAnimation { duration: Theme.quick } }
+    Behavior on border.color { ColorAnimation { duration: Theme.quick } }
 
     function set(more) { picked = Object.assign({}, picked, more); input.forceActiveFocus(); }
     function send() {
@@ -69,6 +72,8 @@ Rectangle {
     Flow {
         id: chips
         visible: bar.typing
+        opacity: visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.calm } }
         x: 10
         y: 44
         width: parent.width - 20

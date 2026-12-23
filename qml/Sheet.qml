@@ -18,7 +18,10 @@ Item {
     signal dismissed
     signal accepted // Enter
     anchors.fill: parent
-    visible: open
+    visible: open || shown > 0
+    enabled: open
+    property real shown: open ? 1 : 0
+    Behavior on shown { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
     onOpenChanged: if (open) (first ?? card).forceActiveFocus()
 
     function dismiss() {
@@ -32,6 +35,7 @@ Item {
         anchors.fill: parent
         radius: Window.window?.filled ? 0 : 12
         color: Theme.dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(0, 0, 0, 0.24)
+        opacity: sheet.shown
     }
     MouseArea {
         anchors.fill: parent
@@ -46,6 +50,8 @@ Item {
         width: Math.min(sheet.cardWidth, sheet.width - 32)
         height: Math.min(sheet.height - 32, head.height + column.height + (row.visibleChildren.length ? 32 + 16 : 0) + 20 + 14 + 20)
         radius: 20
+        opacity: sheet.shown
+        scale: 0.95 + 0.05 * sheet.shown
         color: Theme.sheet
         border.color: Theme.line
         Keys.onEscapePressed: sheet.dismiss()

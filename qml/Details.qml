@@ -17,13 +17,17 @@ Rectangle {
         const id = app.opened;
         if (id !== shownId)
             commit();
-        const now = id ? store.task(id) : null;
-        if (id && !now)
+        if (!id) { // what was there stays while the panel leaves
+            shownId = "";
+            return;
+        }
+        const now = store.task(id);
+        if (!now)
             return app.open("");
         const fresh = id !== shownId;
         shownId = id;
-        task = now ?? null;
-        subs = id ? store.subtasks(id) : [];
+        task = now;
+        subs = store.subtasks(id);
         if (task && (fresh || !title.input.activeFocus))
             title.text = task.text;
         if (task && (fresh || !notes.input.activeFocus))
@@ -31,6 +35,7 @@ Rectangle {
         if (fresh) {
             flick.contentY = 0;
             sub.text = "";
+            come.restart();
         }
     }
     function commit() { // what was typed and not kept yet
@@ -43,6 +48,7 @@ Rectangle {
     Component.onCompleted: follow()
     Connections { target: panel.app; function onOpenedChanged() { panel.follow(); } }
     Connections { target: panel.store; function onChanged() { panel.follow(); } }
+    NumberAnimation { id: come; target: flick; property: "opacity"; from: 0.2; to: 1; duration: Theme.calm }
     Timer { id: typing; interval: 700; onTriggered: panel.commit() }
     MouseArea { anchors.fill: parent; onPressed: panel.forceActiveFocus() }
     Keys.onEscapePressed: app.open("")
@@ -159,6 +165,7 @@ Rectangle {
                         height: Math.max(34, words.height + 14)
                         radius: 11
                         color: area.containsMouse || away.visible ? Theme.hover : "transparent"
+                        Behavior on color { ColorAnimation { duration: Theme.quick } }
                         MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: panel.app.open(line.it.id) }
                         Check { x: 11; anchors.verticalCenter: parent.verticalCenter; done: line.it?.done ?? false; priority: line.it?.priority ?? 1; label: line.it?.text ?? ""; onToggled: panel.store.setDone(line.it.id, !line.it.done) }
                         Text {

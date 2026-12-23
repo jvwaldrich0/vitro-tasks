@@ -27,8 +27,8 @@ Rectangle {
     radius: Math.min(19, height / 2)
     color: Theme.dark ? "#0b0b0d" : "#1d1d20"
     border.color: Qt.rgba(1, 1, 1, 0.14)
-    Behavior on y { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: 180 } }
+    Behavior on y { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: Theme.calm } }
     Accessible.role: Accessible.AlertMessage
     Accessible.name: words.text
     HoverHandler { id: hover }

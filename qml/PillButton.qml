@@ -14,6 +14,10 @@ Rectangle {
     radius: height / 2
     opacity: enabled ? 1 : 0.4
     color: primary ? (area.pressed ? Qt.darker(tint, 1.15) : area.containsMouse ? Qt.lighter(tint, 1.08) : tint) : area.pressed ? Theme.line : area.containsMouse ? Theme.hover : Theme.action
+    Behavior on color { ColorAnimation { duration: Theme.quick } }
+    Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+    scale: area.pressed ? 0.96 : 1
+    Behavior on scale { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
     activeFocusOnTab: true
     border.width: activeFocus ? 2 : 0
     border.color: primary ? Theme.text : Theme.accent

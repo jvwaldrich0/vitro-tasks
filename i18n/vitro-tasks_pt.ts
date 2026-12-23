@@ -8,22 +8,22 @@
         <translation>Adicionar tarefa</translation>
     </message>
     <message>
-        <location filename="../qml/AddBar.qml" line="63" />
+        <location filename="../qml/AddBar.qml" line="66" />
         <source>Dentist tomorrow at 2pm #list @label p1</source>
         <translation>Dentista amanhã às 14h #lista @etiqueta p1</translation>
     </message>
     <message>
-        <location filename="../qml/AddBar.qml" line="68" />
+        <location filename="../qml/AddBar.qml" line="71" />
         <source>Add</source>
         <translation>Adicionar</translation>
     </message>
     <message>
-        <location filename="../qml/AddBar.qml" line="80" />
+        <location filename="../qml/AddBar.qml" line="85" />
         <source>Date</source>
         <translation>Data</translation>
     </message>
     <message>
-        <location filename="../qml/AddBar.qml" line="99" />
+        <location filename="../qml/AddBar.qml" line="104" />
         <source>Priority</source>
         <translation>Prioridade</translation>
     </message>
@@ -44,7 +44,7 @@
 <context>
     <name>Chip</name>
     <message>
-        <location filename="../qml/Chip.qml" line="50" />
+        <location filename="../qml/Chip.qml" line="53" />
         <source>Remove</source>
         <translation>Remover</translation>
     </message>
@@ -131,66 +131,139 @@
 <context>
     <name>Details</name>
     <message>
-        <location filename="../qml/Details.qml" line="63" />
+        <location filename="../qml/Details.qml" line="69" />
         <source>Reopen</source>
         <translation>Reabrir</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="63" />
+        <location filename="../qml/Details.qml" line="69" />
         <source>Complete</source>
         <translation>Concluir</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="64" />
-        <location filename="../qml/Details.qml" line="176" />
+        <location filename="../qml/Details.qml" line="70" />
+        <location filename="../qml/Details.qml" line="183" />
         <source>Delete</source>
         <translation>Excluir</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="65" />
+        <location filename="../qml/Details.qml" line="71" />
         <source>Close</source>
         <translation>Fechar</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="84" />
+        <location filename="../qml/Details.qml" line="90" />
         <source>What has to be done</source>
         <translation>O que precisa ser feito</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="99" />
+        <location filename="../qml/Details.qml" line="105" />
         <source>Date and time</source>
         <translation>Data e hora</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="127" />
+        <location filename="../qml/Details.qml" line="133" />
         <source>Priority</source>
         <translation>Prioridade</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="134" />
+        <location filename="../qml/Details.qml" line="140" />
         <source>Label</source>
         <translation>Etiqueta</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="136" />
+        <location filename="../qml/Details.qml" line="142" />
         <source>Notes</source>
         <translation>Notas</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="144" />
+        <location filename="../qml/Details.qml" line="150" />
         <source>Add notes here</source>
         <translation>Escreva suas notas aqui</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="148" />
+        <location filename="../qml/Details.qml" line="154" />
         <source>Subtasks</source>
         <translation>Subtarefas</translation>
     </message>
     <message>
-        <location filename="../qml/Details.qml" line="195" />
-        <location filename="../qml/Details.qml" line="197" />
+        <location filename="../qml/Details.qml" line="202" />
+        <location filename="../qml/Details.qml" line="204" />
         <source>Add subtask</source>
         <translation>Adicionar subtarefa</translation>
+    </message>
+</context>
+<context>
+    <name>ImportSheet</name>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="13" />
+        <location filename="../qml/ImportSheet.qml" line="41" />
+        <source>Import tasks</source>
+        <translation>Importar tarefas</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="14" />
+        <source>In the file: %1 tasks, %2 lists</source>
+        <translation>No arquivo: %1 tarefas, %2 listas</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="25" />
+        <source>Imported: %1 tasks</source>
+        <translation>Importadas: %1 tarefas</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="30" />
+        <source>Export tasks</source>
+        <translation>Exportar tarefas</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="33" />
+        <location filename="../qml/ImportSheet.qml" line="42" />
+        <source>Tasks (*.json)</source>
+        <translation>Tarefas (*.json)</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="36" />
+        <source>Tasks exported</source>
+        <translation>Tarefas exportadas</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="55" />
+        <source>Adding keeps what is here and brings only what is missing.</source>
+        <translation>Adicionar mantém o que está aqui e traz só o que falta.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="55" />
+        <source>Replacing takes everything from here out, after a copy of it.</source>
+        <translation>Substituir tira tudo o que está aqui, depois de fazer uma cópia.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="55" />
+        <source>What comes goes to Todoist too.</source>
+        <translation>O que vier vai para o Todoist também.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="60" />
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="61" />
+        <source>Replace everything</source>
+        <translation>Substituir tudo</translation>
+    </message>
+    <message>
+        <location filename="../qml/ImportSheet.qml" line="62" />
+        <source>Add to mine</source>
+        <translation>Adicionar às minhas</translation>
+    </message>
+</context>
+<context>
+    <name>Link</name>
+    <message>
+        <location filename="../src/mirror.cpp" line="196" />
+        <source>The service that keeps the tasks doesn't answer.</source>
+        <translation>O serviço que guarda as tarefas não responde.</translation>
     </message>
 </context>
 <context>
@@ -229,233 +302,262 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="24" />
+        <location filename="../qml/Main.qml" line="28" />
         <source>Synchronize</source>
         <translation>Sincronizar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="24" />
-        <location filename="../qml/Main.qml" line="25" />
-        <location filename="../qml/Main.qml" line="254" />
+        <location filename="../qml/Main.qml" line="28" />
+        <location filename="../qml/Main.qml" line="29" />
+        <location filename="../qml/Main.qml" line="301" />
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="24" />
+        <location filename="../qml/Main.qml" line="28" />
         <source>Preferences</source>
         <translation>Preferências</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="25" />
+        <location filename="../qml/Main.qml" line="29" />
         <source>My day</source>
         <translation>Meu dia</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="25" />
+        <location filename="../qml/Main.qml" line="29" />
         <source>Next 7 days</source>
         <translation>Próximos 7 dias</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="25" />
+        <location filename="../qml/Main.qml" line="29" />
         <source>All my tasks</source>
         <translation>Todas as tarefas</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="65" />
+        <location filename="../qml/Main.qml" line="93" />
         <source>Next: %1</source>
         <translation>Próxima: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="65" />
+        <location filename="../qml/Main.qml" line="93" />
         <source>Completed</source>
         <translation>Tarefa concluída</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="65" />
-        <location filename="../qml/Main.qml" line="70" />
-        <location filename="../qml/Main.qml" line="77" />
-        <location filename="../qml/Main.qml" line="79" />
+        <location filename="../qml/Main.qml" line="93" />
+        <location filename="../qml/Main.qml" line="98" />
+        <location filename="../qml/Main.qml" line="105" />
+        <location filename="../qml/Main.qml" line="107" />
         <source>Undo</source>
         <translation>Desfazer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="70" />
+        <location filename="../qml/Main.qml" line="98" />
         <source>Deleted: %1</source>
         <translation>Excluída: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="77" />
-        <location filename="../qml/Main.qml" line="79" />
+        <location filename="../qml/Main.qml" line="105" />
+        <location filename="../qml/Main.qml" line="107" />
         <source>Moved to %1</source>
         <translation>Movida para %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="79" />
+        <location filename="../qml/Main.qml" line="107" />
         <source>Moved to someday</source>
         <translation>Movida para algum dia</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="98" />
-        <location filename="../qml/Main.qml" line="101" />
+        <location filename="../qml/Main.qml" line="126" />
+        <location filename="../qml/Main.qml" line="129" />
         <source>New label</source>
         <translation>Nova etiqueta</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="105" />
+        <location filename="../qml/Main.qml" line="133" />
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="106" />
+        <location filename="../qml/Main.qml" line="134" />
         <source>Today</source>
         <translation>Hoje</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="107" />
+        <location filename="../qml/Main.qml" line="135" />
         <source>Tomorrow</source>
         <translation>Amanhã</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="108" />
+        <location filename="../qml/Main.qml" line="136" />
         <source>Another day</source>
         <translation>Outro dia</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="109" />
+        <location filename="../qml/Main.qml" line="137" />
         <source>No date</source>
         <translation>Sem data</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="110" />
+        <location filename="../qml/Main.qml" line="138" />
         <source>Priority</source>
         <translation>Prioridade</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="111" />
+        <location filename="../qml/Main.qml" line="139" />
         <source>Move to a list</source>
         <translation>Mover para uma lista</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="112" />
-        <location filename="../qml/Main.qml" line="122" />
+        <location filename="../qml/Main.qml" line="140" />
+        <location filename="../qml/Main.qml" line="150" />
         <source>Delete</source>
         <translation>Excluir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="119" />
+        <location filename="../qml/Main.qml" line="147" />
         <source>Edit list</source>
         <translation>Editar lista</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="119" />
+        <location filename="../qml/Main.qml" line="147" />
         <source>Delete list</source>
         <translation>Excluir lista</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="122" />
+        <location filename="../qml/Main.qml" line="150" />
         <source>Delete %1?</source>
         <translation>Excluir %1?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="122" />
+        <location filename="../qml/Main.qml" line="150" />
         <source>Its tasks go with it, and this can't be undone.</source>
         <translation>As tarefas vão junto, e isso não pode ser desfeito.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="130" />
+        <location filename="../qml/Main.qml" line="158" />
         <source>Disconnect Todoist?</source>
         <translation>Desconectar o Todoist?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="130" />
+        <location filename="../qml/Main.qml" line="158" />
         <source>%1 changes weren't sent yet and will be lost.</source>
         <translation>%1 alterações ainda não foram enviadas e vão se perder.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="130" />
-        <source>Your tasks stay in Todoist and leave this computer.</source>
-        <translation>Suas tarefas continuam no Todoist e saem deste computador.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="130" />
+        <location filename="../qml/Main.qml" line="158" />
         <source>Disconnect</source>
         <translation>Desconectar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="195" />
+        <location filename="../qml/Main.qml" line="158" />
+        <source>Your tasks stay in Todoist and leave this computer. The copies of the last days stay.</source>
+        <translation>Suas tarefas continuam no Todoist e saem deste computador. As cópias dos últimos dias ficam.</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="233" />
         <source>Lists</source>
         <translation>Listas</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="222" />
+        <location filename="../qml/Main.qml" line="269" />
         <source>Good evening</source>
         <translation>Boa noite</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="222" />
+        <location filename="../qml/Main.qml" line="269" />
         <source>Good morning</source>
         <translation>Bom dia</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="222" />
+        <location filename="../qml/Main.qml" line="269" />
         <source>Good afternoon</source>
         <translation>Boa tarde</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="234" />
+        <location filename="../qml/Main.qml" line="281" />
         <source>Nothing left for today</source>
         <translation>Nada pendente para hoje</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="234" />
+        <location filename="../qml/Main.qml" line="281" />
         <source>%1 for today</source>
         <translation>%1 para hoje</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="234" />
+        <location filename="../qml/Main.qml" line="281" />
         <source>%1 overdue</source>
         <translation>%1 em atraso</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="246" />
+        <location filename="../qml/Main.qml" line="293" />
         <source>More</source>
         <translation>Mais</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="298" />
+        <location filename="../qml/Main.qml" line="345" />
         <source>Next, at %1: %2</source>
         <translation>A seguir, às %1: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="298" />
+        <location filename="../qml/Main.qml" line="345" />
         <source>Nothing with an hour from here on</source>
         <translation>Nada com hora marcada daqui para a frente</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="344" />
+        <location filename="../qml/Main.qml" line="393" />
         <source>Nothing found</source>
         <translation>Nada encontrado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="344" />
+        <location filename="../qml/Main.qml" line="393" />
         <source>In the text, the notes and the labels</source>
         <translation>No texto, nas notas e nas etiquetas</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="344" />
+        <location filename="../qml/Main.qml" line="393" />
         <source>Your day is free. What is due today shows up here.</source>
         <translation>Seu dia está livre. O que vence hoje aparece aqui.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="344" />
+        <location filename="../qml/Main.qml" line="393" />
         <source>No tasks here yet</source>
         <translation>Nenhuma tarefa aqui ainda</translation>
     </message>
 </context>
 <context>
+    <name>Mirror</name>
+    <message>
+        <location filename="../src/mirror.cpp" line="54" />
+        <location filename="../src/mirror.cpp" line="139" />
+        <source>The service that keeps the tasks doesn't answer.</source>
+        <translation>O serviço que guarda as tarefas não responde.</translation>
+    </message>
+    <message>
+        <location filename="../src/mirror.cpp" line="67" />
+        <source>The service that keeps the tasks doesn't answer. This change wasn't made.</source>
+        <translation>O serviço que guarda as tarefas não responde. Esta alteração não foi feita.</translation>
+    </message>
+    <message>
+        <location filename="../src/mirror.cpp" line="142" />
+        <source>The file couldn't be written: %1</source>
+        <translation>Não foi possível gravar o arquivo: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mirror.cpp" line="151" />
+        <source>The file couldn't be read: %1</source>
+        <translation>Não foi possível ler o arquivo: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mirror.cpp" line="153" />
+        <source>This isn't a file of Vitro Tasks.</source>
+        <translation>Este arquivo não é do Vitro Tasks.</translation>
+    </message>
+</context>
+<context>
     <name>Picker</name>
     <message>
-        <location filename="../qml/Picker.qml" line="111" />
+        <location filename="../qml/Picker.qml" line="117" />
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
@@ -533,18 +635,27 @@
         <translation>Como chamar você</translation>
     </message>
     <message>
-        <location filename="../qml/PreferencesSheet.qml" line="69" />
-        <location filename="../qml/PreferencesSheet.qml" line="72" />
-        <source>Go on without the window</source>
-        <translation>Continuar sem a janela</translation>
+        <location filename="../qml/PreferencesSheet.qml" line="62" />
+        <source>Your data</source>
+        <translation>Seus dados</translation>
     </message>
     <message>
-        <location filename="../qml/PreferencesSheet.qml" line="70" />
-        <source>Reminds you and synchronizes with the window closed, from login on.</source>
-        <translation>Avisa e sincroniza com a janela fechada, desde que você entra no sistema.</translation>
+        <location filename="../qml/PreferencesSheet.qml" line="67" />
+        <source>A service of the system keeps your tasks on this computer, with or without this window, and makes a copy each day.</source>
+        <translation>Um serviço do sistema guarda suas tarefas neste computador, com ou sem esta janela, e faz uma cópia por dia.</translation>
+    </message>
+    <message>
+        <location filename="../qml/PreferencesSheet.qml" line="74" />
+        <source>Export</source>
+        <translation>Exportar</translation>
     </message>
     <message>
         <location filename="../qml/PreferencesSheet.qml" line="75" />
+        <source>Import</source>
+        <translation>Importar</translation>
+    </message>
+    <message>
+        <location filename="../qml/PreferencesSheet.qml" line="78" />
         <source>Done</source>
         <translation>Pronto</translation>
     </message>
@@ -685,57 +796,57 @@
 <context>
     <name>Sidebar</name>
     <message>
-        <location filename="../qml/Sidebar.qml" line="74" />
+        <location filename="../qml/Sidebar.qml" line="75" />
         <source>My day</source>
         <translation>Meu dia</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="75" />
+        <location filename="../qml/Sidebar.qml" line="76" />
         <source>Next 7 days</source>
         <translation>Próximos 7 dias</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="76" />
+        <location filename="../qml/Sidebar.qml" line="77" />
         <source>All my tasks</source>
         <translation>Todas as tarefas</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="78" />
+        <location filename="../qml/Sidebar.qml" line="79" />
         <source>My lists</source>
         <translation>Minhas listas</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="79" />
+        <location filename="../qml/Sidebar.qml" line="80" />
         <source>New list</source>
         <translation>Nova lista</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="95" />
+        <location filename="../qml/Sidebar.qml" line="96" />
         <source>Labels</source>
         <translation>Etiquetas</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="131" />
+        <location filename="../qml/Sidebar.qml" line="133" />
         <source>Connect Todoist</source>
         <translation>Conectar o Todoist</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="131" />
+        <location filename="../qml/Sidebar.qml" line="133" />
         <source>Todoist needs you</source>
         <translation>O Todoist precisa de você</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="131" />
+        <location filename="../qml/Sidebar.qml" line="133" />
         <source>Offline, %1 to send</source>
         <translation>Sem conexão, %1 a enviar</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="131" />
+        <location filename="../qml/Sidebar.qml" line="133" />
         <source>Offline</source>
         <translation>Sem conexão</translation>
     </message>
     <message>
-        <location filename="../qml/Sidebar.qml" line="131" />
+        <location filename="../qml/Sidebar.qml" line="133" />
         <source>Todoist up to date</source>
         <translation>Todoist em dia</translation>
     </message>
@@ -751,17 +862,17 @@
 <context>
     <name>TaskRow</name>
     <message>
-        <location filename="../qml/TaskRow.qml" line="67" />
+        <location filename="../qml/TaskRow.qml" line="69" />
         <source>Complete %1</source>
         <translation>Concluir %1</translation>
     </message>
     <message>
-        <location filename="../qml/TaskRow.qml" line="133" />
+        <location filename="../qml/TaskRow.qml" line="138" />
         <source>Clear</source>
         <translation>Limpar</translation>
     </message>
     <message>
-        <location filename="../qml/TaskRow.qml" line="133" />
+        <location filename="../qml/TaskRow.qml" line="138" />
         <source>More</source>
         <translation>Mais</translation>
     </message>
@@ -769,12 +880,32 @@
 <context>
     <name>Tasks</name>
     <message>
-        <location filename="../src/tasks.cpp" line="104" />
+        <location filename="../src/tasks.cpp" line="130" />
         <source>The tasks couldn't be saved: %1</source>
         <translation>Não foi possível salvar as tarefas: %1</translation>
     </message>
     <message>
-        <location filename="../src/tasks.cpp" line="137" />
+        <location filename="../src/tasks.cpp" line="171" />
+        <source>This isn't a file of Vitro Tasks.</source>
+        <translation>Este arquivo não é do Vitro Tasks.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="173" />
+        <source>This file is of a newer version of Vitro Tasks.</source>
+        <translation>Este arquivo é de uma versão mais nova do Vitro Tasks.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="175" />
+        <source>Disconnect Todoist to replace everything.</source>
+        <translation>Desconecte o Todoist para substituir tudo.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="179" />
+        <source>What is here couldn't be copied first, so nothing was changed.</source>
+        <translation>Não foi possível copiar antes o que está aqui, então nada mudou.</translation>
+    </message>
+    <message>
+        <location filename="../src/tasks.cpp" line="297" />
         <source>Inbox</source>
         <translation>Entrada</translation>
     </message>
@@ -827,10 +958,5 @@
 </context>
 <context>
     <name>main</name>
-    <message>
-        <location filename="../src/main.cpp" line="87" />
-        <source>Start without the window</source>
-        <translation>Começar sem a janela</translation>
-    </message>
 </context>
 </TS>

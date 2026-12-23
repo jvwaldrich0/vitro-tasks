@@ -13,6 +13,7 @@ Item {
     property bool card: false // on its own glass
     property string plainDate // the day that the page already says: only the hour is left
     readonly property bool on: app.opened === task.id
+    readonly property bool done: task.done || app.settling === task.id
     readonly property string when: plainDate !== "" && task.date === plainDate ? (task.time ? Say.hour(task.time) : "") : Say.when(task)
     readonly property bool more: when !== "" || subs > 0 || task.repeat !== "" || task.labels.length > 0 || task.notes !== ""
     implicitHeight: body.height + (card ? 24 : 20)
@@ -29,6 +30,7 @@ Item {
         anchors.fill: parent
         radius: 13
         color: row.on ? Qt.alpha(Theme.accent, Theme.dark ? 0.22 : 0.14) : area.containsMouse ? Theme.hover : row.card ? Theme.row : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
         border.width: row.activeFocus ? 2 : row.card ? 1 : 0
         border.color: row.activeFocus ? Theme.accent : Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.06)
     }
@@ -62,7 +64,7 @@ Item {
         id: check
         x: 13
         y: row.card ? 12 + (above.visible ? 17 : 0) : 10
-        done: row.task.done
+        done: row.done
         priority: row.task.priority
         label: qsTr("Complete %1").arg(row.task.text)
         onToggled: row.app.toggle(row.task)
@@ -90,9 +92,10 @@ Item {
             elide: Text.ElideRight
             text: row.task.text
             textFormat: Text.PlainText
-            color: row.task.done ? Theme.dim : Theme.text
+            color: row.done ? Theme.dim : Theme.text
+            Behavior on color { ColorAnimation { duration: Theme.quick } }
             font.pixelSize: 14
-            font.strikeout: row.task.done
+            font.strikeout: row.done
         }
         Flow {
             visible: row.more && !row.task.done
@@ -120,7 +123,9 @@ Item {
     }
     Row {
         id: tools
-        visible: area.containsMouse || hover.hovered
+        visible: opacity > 0
+        opacity: area.containsMouse || hover.hovered ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         anchors { right: parent.right; rightMargin: 8 }
         y: row.card ? 10 : 6
         HoverHandler { id: hover }

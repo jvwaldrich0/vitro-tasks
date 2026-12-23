@@ -24,7 +24,11 @@ Item {
                     required property int index
                     readonly property string date: { board.first; return Say.ahead(index); }
                     width: Math.max(232, (flick.width - 60) / 7)
-                    height: Math.min(row.height, 40 + Math.max(0, list.contentHeight) + add.implicitHeight + 14)
+                    property real grown: Math.max(0, list.contentHeight)
+                    Behavior on grown { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
+                    height: Math.min(row.height, 40 + grown + add.implicitHeight + 14)
+                    Behavior on color { ColorAnimation { duration: Theme.quick } }
+                    Behavior on border.color { ColorAnimation { duration: Theme.quick } }
                     radius: 18
                     color: over.containsDrag ? Qt.alpha(Theme.accent, 0.16) : Theme.row
                     border.color: over.containsDrag ? Theme.accent : Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.06)

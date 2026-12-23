@@ -8,7 +8,10 @@ Rectangle {
     property string text
     property bool above: false
     readonly property real wanted: parent ? (parent.width - width) / 2 : 0
-    visible: false
+    property bool up: false
+    visible: opacity > 0
+    opacity: up ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: Theme.quick } }
     z: 100
     y: above ? -height - 8 : (parent?.height ?? 0) + 6
     width: name.implicitWidth + 18
@@ -20,7 +23,7 @@ Rectangle {
     onShownChanged: shown && text !== "" ? wait.restart() : hide()
     function hide() {
         wait.stop();
-        visible = false;
+        up = false;
     }
     Timer {
         id: wait
@@ -32,7 +35,7 @@ Rectangle {
                 around = around.parent;
             const left = tip.parent.mapToItem(around, tip.wanted, 0).x, margin = around.parent ? 2 : 8;
             tip.x = tip.wanted + Math.max(0, margin - left) - Math.max(0, left + tip.width + margin - around.width);
-            tip.visible = true;
+            tip.up = true;
         }
     }
     Text {

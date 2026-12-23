@@ -52,6 +52,7 @@ public:
 };
 
 // The tasks and lists, in a file of this computer, and what Todoist hasn't been told yet.
+// The service has the one with the file; the window has a Mirror of it, which has none.
 class Tasks : public QObject
 {
     Q_OBJECT
@@ -63,7 +64,7 @@ class Tasks : public QObject
 
 public:
     static constexpr auto Inbox = "inbox";
-    explicit Tasks(const QString &file, QObject *parent = nullptr);
+    explicit Tasks(const QString &file, QObject *parent = nullptr); // without a file it is only in memory
     ~Tasks() override;
 
     const QList<Task> &all() const { return m_tasks; }
@@ -76,17 +77,29 @@ public:
     Q_INVOKABLE QVariantList subtasks(const QString &id) const;
     Q_INVOKABLE QVariantMap read(const QString &text) const; // finds the date and the rest in it
     Q_INVOKABLE QVariantMap rule(const QString &repeat) const; // {unit, every, days, monthDay}, empty when it isn't understood
-    Q_INVOKABLE QString add(const QVariantMap &fields);
+    Q_INVOKABLE virtual QString add(const QVariantMap &fields);
     Q_INVOKABLE QString addText(const QString &text, const QVariantMap &defaults);
-    Q_INVOKABLE void edit(const QString &id, const QVariantMap &fields);
-    Q_INVOKABLE void setDone(const QString &id, bool done);
-    Q_INVOKABLE void remove(const QString &id);
-    Q_INVOKABLE void restore(const QString &id);
-    Q_INVOKABLE void revert(const QVariant &before); // back to how task() gave it
-    Q_INVOKABLE void clearDone(const QStringList &ids); // from this computer; Todoist keeps its history
-    Q_INVOKABLE QString addProject(const QString &name, const QString &color);
-    Q_INVOKABLE void editProject(const QString &id, const QString &name, const QString &color);
-    Q_INVOKABLE void removeProject(const QString &id); // with its tasks
+    Q_INVOKABLE virtual void edit(const QString &id, const QVariantMap &fields);
+    Q_INVOKABLE virtual void setDone(const QString &id, bool done);
+    Q_INVOKABLE virtual void remove(const QString &id);
+    Q_INVOKABLE virtual void restore(const QString &id);
+    Q_INVOKABLE virtual void revert(const QVariant &before); // back to how task() gave it
+    Q_INVOKABLE virtual void clearDone(const QStringList &ids); // from this computer; Todoist keeps its history
+    Q_INVOKABLE virtual QString addProject(const QString &name, const QString &color);
+    Q_INVOKABLE virtual void editProject(const QString &id, const QString &name, const QString &color);
+    Q_INVOKABLE virtual void removeProject(const QString &id); // with its tasks
+
+    QJsonObject state() const; // all there is
+    void setState(const QJsonObject &all);
+    void flush(); // what changed is on the disk when it returns
+
+    // A file for the person: the tasks and lists, without what is between this computer and Todoist.
+    QJsonObject exported() const;
+    // Adds what isn't here yet, or takes the place of everything. {tasks, lists, problem}
+    QJsonObject import(const QJsonObject &file, bool replace);
+    QString backups() const; // the folder of the copies
+    void backup(); // one for each day, the last Copies of them
+    static constexpr int Copies = 14;
 
     // Todoist
     bool linked() const { return !m_user.isEmpty(); }
@@ -111,12 +124,15 @@ private:
     QList<Task *> children(const QString &id);
     void queue(const QString &type, const QString &id, QJsonObject args = {}, int hold = 0);
     void queueAdd(const Task &task);
+    void offer(); // to Todoist, what it doesn't have
+    bool write(const QString &path, const QJsonObject &what);
     bool pending(const QString &id) const;
     QJsonValue due(const Task &task) const;
     void load();
     void save();
     void touch();
 
+    QString m_known; // the account that the rids are of
     QString m_file, m_user, m_sync = QStringLiteral("*");
     QList<Task> m_tasks;
     QList<Project> m_projects; // the inbox is one of them

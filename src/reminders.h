@@ -13,7 +13,7 @@ public:
     static QList<Task> between(const QList<Task> &tasks, const QDateTime &after, const QDateTime &until);
 
 Q_SIGNALS:
-    void opened(const QString &id);
+    void opened(const QString &id); // asked for
 
 private Q_SLOTS:
     void acted(uint number, const QString &action);

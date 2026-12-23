@@ -49,8 +49,10 @@ ListView {
         card: list.cards
         plainDate: list.plainDate
     }
-    add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 160 } }
-    displaced: Transition { NumberAnimation { properties: "y"; duration: 180; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: 100 } }
-    move: Transition { NumberAnimation { properties: "y"; duration: 180; easing.type: Easing.OutCubic } }
+    // when the page itself changes it is the page that moves
+    add: Transition { enabled: !list.app.turning; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.calm } NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: Theme.calm; easing.type: Easing.OutCubic } }
+    remove: Transition { enabled: !list.app.turning; NumberAnimation { property: "opacity"; to: 0; duration: Theme.quick } }
+    displaced: Transition { enabled: !list.app.turning; NumberAnimation { property: "y"; duration: Theme.calm; easing.type: Easing.OutCubic } NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.quick } }
+    move: Transition { enabled: !list.app.turning; NumberAnimation { property: "y"; duration: Theme.calm; easing.type: Easing.OutCubic } }
     Thumb { list: list }
 }

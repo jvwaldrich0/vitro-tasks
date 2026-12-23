@@ -10,7 +10,7 @@ Window {
     readonly property bool filled: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property bool compact: width < 700 // the lists and the open one take turns
     readonly property int sideWidth: compact ? 0 : 226
-    readonly property bool sheetOpen: [ask, dates, listSheet, preferences, picker].some(s => s.open)
+    readonly property bool sheetOpen: [ask, dates, listSheet, preferences, files, picker].some(s => s.open)
 
     property string kind: "today" // today, week, all, list, label or search
     property string key
@@ -18,6 +18,10 @@ Window {
     property string opened // the id of the open task
     property string today: Say.ahead(0)
     property var dragged: null
+    property string settling // the task that shows its check before it leaves
+    readonly property bool turning: turn.running
+    property real turned: inside ? 1 : 0 // in a compact window, from the lists to the page
+    Behavior on turned { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
     property point dragPoint
 
     readonly property var lists: store.projects
@@ -44,6 +48,8 @@ Window {
     function open(id) { opened = id; }
     function go(kind, key) {
         window.open("");
+        if (window.kind !== kind || window.key !== (key ?? ""))
+            turn.restart();
         window.kind = kind;
         window.key = key ?? "";
         inside = true;
@@ -58,7 +64,29 @@ Window {
     function toast(text, glyph, action, run) { note.show(text, glyph, action, run); }
     function showPreferences() { preferences.open = true; }
 
+    function exportTasks() { files.save(); }
+    function importTasks() { files.load(); }
+
     function toggle(task) {
+        const again = settling === task.id;
+        if (again) // changed their mind
+            settling = "";
+        settle();
+        if (again)
+            return;
+        if (task.done || !Theme.pace)
+            return complete(task);
+        settling = task.id;
+        settled.restart();
+    }
+    function settle() { // what waits for the check to be seen
+        settled.stop();
+        const task = settling ? store.task(settling) : null;
+        if (task)
+            complete(task);
+        settling = "";
+    }
+    function complete(task) {
         const before = store.task(task.id);
         store.setDone(task.id, !task.done);
         if (!task.done)
@@ -127,16 +155,17 @@ Window {
     }
     function disconnectIt() {
         const left = todoist.waiting;
-        ask.show(qsTr("Disconnect Todoist?"), (left ? qsTr("%1 changes weren't sent yet and will be lost.").arg(left) + " " : "") + qsTr("Your tasks stay in Todoist and leave this computer."), qsTr("Disconnect"), () => { go("today"); todoist.unlink(); });
+        ask.show(qsTr("Disconnect Todoist?"), (left ? qsTr("%1 changes weren't sent yet and will be lost.").arg(left) + " " : "") + qsTr("Your tasks stay in Todoist and leave this computer. The copies of the last days stay."), qsTr("Disconnect"), () => { go("today"); todoist.unlink(); });
     }
 
-    onClosing: if (!control.background) Qt.quit()
+    Component.onCompleted: Theme.pace = control.pace
+    onClosing: settle()
+    Timer { id: settled; interval: Theme.slow; onTriggered: window.settle() }
     Connections { target: window.store; function onFailed(text) { window.toast(text, "error"); } function onChanged() { window.today = Say.ahead(0); } }
     Connections { target: window.todoist; function onTrouble(text) { window.toast(text, "error"); } }
     Frame { id: frame; window: window; radius: 12 }
 
-    Shortcut { sequences: [StandardKey.Quit]; onActivated: Qt.quit() }
-    Shortcut { sequences: [StandardKey.Close]; onActivated: window.close() }
+    Shortcut { sequences: [StandardKey.Quit, StandardKey.Close]; onActivated: window.close() }
     Shortcut { sequences: ["Ctrl+R", StandardKey.Refresh]; onActivated: window.todoist.sync() }
     Shortcut { sequences: [StandardKey.Find]; enabled: !window.sheetOpen; onActivated: window.search() }
     Shortcut { sequences: [StandardKey.New]; enabled: !window.sheetOpen; onActivated: { if (window.kind === "week" || window.kind === "search") window.go("today"); add.input.forceActiveFocus(); } }
@@ -179,7 +208,10 @@ Window {
     Item { id: home; focus: true; Keys.onEscapePressed: window.open("") }
 
     Sidebar {
-        visible: !window.compact || !window.inside
+        visible: !window.compact || window.turned < 1
+        enabled: !window.compact || !window.inside
+        opacity: window.compact ? 1 - window.turned : 1
+        x: window.compact ? -30 * window.turned : 0
         width: window.compact ? parent.width : window.sideWidth
         height: parent.height
         app: window
@@ -187,10 +219,16 @@ Window {
 
     Item {
         id: main
-        visible: !window.compact || window.inside
+        visible: !window.compact || window.turned > 0
+        enabled: !window.compact || window.inside
+        opacity: window.compact ? window.turned : 1
+        transform: Translate { x: window.compact ? 30 * (1 - window.turned) : 0 }
         anchors { fill: parent; leftMargin: window.sideWidth + (window.compact ? 12 : 18); rightMargin: window.compact ? 12 : 18; topMargin: 14; bottomMargin: 16 }
         readonly property bool split: width >= 720 // room for the task beside the page
-        readonly property int panel: window.opened === "" ? 0 : split ? Math.min(400, width * 0.46) : width
+        property real reveal: window.opened === "" ? 0 : 1 // of the open task
+        Behavior on reveal { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutCubic } }
+        readonly property int whole: split ? Math.min(400, width * 0.46) : width
+        readonly property int panel: whole * reveal
 
         GlyphButton { visible: window.compact; x: 66; y: -6; width: 32; height: 32; size: 20; glyph: "arrow-back"; label: qsTr("Lists"); onClicked: window.opened ? window.open("") : window.inside = false }
         Row {
@@ -205,7 +243,16 @@ Window {
         }
         Item {
             id: page
-            visible: main.split || window.opened === ""
+            visible: main.split || main.reveal < 1
+            enabled: main.split || window.opened === ""
+            opacity: (main.split ? 1 : 1 - main.reveal) * fresh
+            property real fresh: 1
+            transform: Translate { id: slide }
+            ParallelAnimation {
+                id: turn
+                NumberAnimation { target: page; property: "fresh"; from: 0.25; to: 1; duration: Theme.calm; easing.type: Easing.OutCubic }
+                NumberAnimation { target: slide; property: "y"; from: 10; to: 0; duration: Theme.calm; easing.type: Easing.OutCubic }
+            }
             anchors { fill: parent; rightMargin: main.panel && main.split ? main.panel + 14 : 0; topMargin: window.compact ? 34 : 0 }
             readonly property bool day: window.kind === "today"
 
@@ -335,7 +382,9 @@ Window {
             }
             Column { // nothing here
                 readonly property var shown: page.day ? day : tasks
-                visible: window.kind !== "week" && shown.count === 0
+                visible: opacity > 0
+                opacity: window.kind !== "week" && shown.count === 0 ? 1 : 0
+                Behavior on opacity { enabled: !window.turning; NumberAnimation { duration: Theme.slow } }
                 x: ((page.day ? leaf.width : parent.width) - width) / 2
                 y: Math.max(150, parent.height * 0.42)
                 width: Math.min(300, parent.width - 30)
@@ -345,9 +394,12 @@ Window {
             }
         }
         Details {
-            visible: window.opened !== ""
-            anchors { right: parent.right; top: parent.top; bottom: parent.bottom; topMargin: 38; bottomMargin: 0 }
-            width: main.panel
+            visible: main.reveal > 0
+            enabled: window.opened !== ""
+            opacity: main.reveal
+            anchors { top: parent.top; bottom: parent.bottom; topMargin: 38 }
+            x: main.width - width + 40 * (1 - main.reveal)
+            width: main.whole
             app: window
         }
     }
@@ -356,6 +408,8 @@ Window {
     Rectangle { // the task that follows the mouse
         id: ghost
         visible: window.dragged !== null
+        scale: visible ? 1 : 0.86
+        Behavior on scale { NumberAnimation { duration: Theme.calm; easing.type: Easing.OutBack } }
         x: window.dragPoint.x - 24
         y: window.dragPoint.y - 18
         z: 40
@@ -374,6 +428,7 @@ Window {
     DateSheet { id: dates; store: window.store }
     ListSheet { id: listSheet; app: window }
     PreferencesSheet { id: preferences; app: window }
+    ImportSheet { id: files; app: window }
     Picker { id: picker }
 
     Repeater { // the edges resize the window

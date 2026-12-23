@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 
-// Todoist and what goes on without the window.
+// Todoist, the name and the files.
 Sheet {
     id: sheet
     required property var app
     readonly property var todoist: app.todoist
-    readonly property bool asks: !todoist.linked || todoist.state === Todoist.Refused
+    readonly property bool asks: !todoist.linked || todoist.state === "refused"
     property bool waiting: false
     property string problem
     glyph: "settings"
@@ -40,7 +40,7 @@ Sheet {
             width: parent.width
             wrapMode: Text.Wrap
             lineHeight: 1.12
-            text: sheet.todoist.linked && !sheet.asks ? (sheet.todoist.state === Todoist.Locked ? qsTr("The wallet of the system is closed. Open it and synchronize again.") : sheet.todoist.state === Todoist.Offline ? qsTr("Out of reach for now. What you change here goes there as soon as it answers.") : qsTr("Your tasks are the same here and in Todoist. Last look: %1.").arg(isNaN(sheet.todoist.last) ? "—" : sheet.todoist.last.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)))
+            text: sheet.todoist.linked && !sheet.asks ? (sheet.todoist.state === "locked" ? qsTr("The wallet of the system is closed. Open it and synchronize again.") : sheet.todoist.state === "offline" ? qsTr("Out of reach for now. What you change here goes there as soon as it answers.") : qsTr("Your tasks are the same here and in Todoist. Last look: %1.").arg(isNaN(sheet.todoist.last) ? "—" : sheet.todoist.last.toLocaleTimeString(Qt.locale(), Locale.ShortFormat)))
                 : sheet.todoist.linked ? qsTr("Todoist no longer accepts the token. Paste a new one.") : qsTr("Optional. Your tasks from here go to Todoist and the ones from there come here. Without it, everything stays on this computer.")
             color: Theme.dim
             font.pixelSize: 12
@@ -59,17 +59,20 @@ Sheet {
     TextBox { id: person; width: parent.width; label: qsTr("What to call you"); input.maximumLength: 40; onEdited: sheet.app.control.person = text; onAccepted: sheet.open = false }
     Card {
         width: parent.width
-        Item {
+        title: qsTr("Your data")
+        Text {
             width: parent.width
-            height: Math.max(22, words.height)
-            Column {
-                id: words
-                width: parent.width - 54
-                spacing: 3
-                Text { width: parent.width; wrapMode: Text.Wrap; text: qsTr("Go on without the window"); color: Theme.text; font.pixelSize: 13 }
-                Text { width: parent.width; wrapMode: Text.Wrap; text: qsTr("Reminds you and synchronizes with the window closed, from login on."); color: Theme.dim; font.pixelSize: 12 }
-            }
-            Toggle { anchors { right: parent.right; verticalCenter: parent.verticalCenter } on: sheet.app.control.background; label: qsTr("Go on without the window"); onToggled: on => sheet.app.control.background = on }
+            wrapMode: Text.Wrap
+            lineHeight: 1.12
+            text: qsTr("A service of the system keeps your tasks on this computer, with or without this window, and makes a copy each day.")
+            color: Theme.dim
+            font.pixelSize: 12
+        }
+        Flow {
+            width: parent.width
+            spacing: 8
+            PillButton { glyph: "upload"; text: qsTr("Export"); onClicked: { sheet.open = false; sheet.app.exportTasks(); } }
+            PillButton { glyph: "download"; text: qsTr("Import"); onClicked: { sheet.open = false; sheet.app.importTasks(); } }
         }
     }
     buttons: PillButton { primary: !sheet.asks; text: qsTr("Done"); onClicked: sheet.open = false }
